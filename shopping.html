@@ -1,0 +1,2937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hot Wheels Vault | Explore</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="shopping.css">
+    
+</head>
+<body>
+    
+
+
+<header>
+    <div class="header-container">
+
+        <a href="#home" class="logo">
+            HOT WHEELS <span>VAULT</span>
+        </a>
+
+        <nav aria-label="Main navigation">
+            <a href="home.html">Home</a>
+        <a href="about.html" style="color: #0073ffd0;">About</a>
+        <a href="services.html" style="color: #e51d2a;">Services</a>
+        <a href="contact.html" style="color: #fff200;">Contact</a>
+        </nav>
+
+        <div class="header-actions">
+
+            <div class="search-box">
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search cars..."
+                    aria-label="Search cars"
+                >
+                <button type="button" id="searchButton" aria-label="Search">⌕</button>
+            </div>
+
+            <button class="cart-button" type="button" id="openCartButton">
+                🛒 CART (<span id="cartCount">0</span>)
+            </button>
+
+        </div>
+
+    </div>
+</header>
+
+
+
+<section class="section" id="shop">
+
+    <div class="section-title">
+        <h2 style="color:#0073ffd0 ;">OUR <span>CAR COLLECTION</span></h2>
+        <span id="productCount">0 PRODUCTS</span>
+    </div>
+
+    <div class="filters">
+
+        <div class="filter-buttons">
+
+            <button class="filter-btn active" data-category="all">All Cars</button>
+            <button class="filter-btn" data-category="mainline">Mainline</button>
+            <button class="filter-btn" data-category="treasure">Treasure Hunt</button>
+            <button class="filter-btn" data-category="teamtransport">Team Transport</button>
+            <button class="filter-btn" data-category="exotic">Exotic</button>
+            <button class="filter-btn" data-category="muscle">Muscle</button>
+            <button class="filter-btn" data-category="jdm">JDM</button>
+            <button class="filter-btn" data-category="fantasy">Fantasy</button>
+
+        </div>
+
+        <select id="sortFilter" aria-label="Sort products">
+            <option value="default">Sort Products</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+            <option value="name">Name: A to Z</option>
+        </select>
+
+    </div>
+
+    <div class="product-grid" id="productGrid" aria-live="polite"></div>
+
+</section>
+
+
+
+<footer>
+    <strong>HOT WHEELS VAULT</strong>
+    <p>Small Cars. Big Passion.</p>
+    <p>© <span id="currentYear"></span> Hot Wheels Vault. All rights reserved.</p>
+    <small>Independent demo storefront; not affiliated with or endorsed by Mattel.</small>
+</footer>
+
+
+
+
+
+<div class="modal" id="detailsModal" role="dialog" aria-modal="true"
+     aria-label="Product details">
+
+    <div class="modal-content">
+        <button class="close-btn" type="button" data-close="details"
+                aria-label="Close details">×</button>
+        <div id="detailsContent"></div>
+    </div>
+
+</div>
+
+
+
+
+
+<div class="modal" id="cartModal" role="dialog" aria-modal="true"
+     aria-label="Shopping cart">
+
+    <div class="modal-content cart-content">
+
+        <button class="close-btn" type="button" data-close="cart"
+                aria-label="Close cart">×</button>
+
+        <h2 style="font-family:Orbitron;margin-bottom:20px">
+            YOUR SHOPPING CART
+        </h2>
+
+        <div id="cartItems"></div>
+
+        <div class="cart-total">
+            <span>Total:</span>
+            <span id="cartTotal">₱0</span>
+        </div>
+
+        <button class="checkout-btn" type="button" id="checkoutButton">
+            PROCEED TO CHECKOUT
+        </button>
+
+    </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+
+
+const products = [
+    {
+        id: 1,
+        name: "Porsche 911 Carrera",
+        category: "exotic",
+        brand: "Porsche",
+        type: "Sports Car",
+        year: "Classic-inspired model",
+        price: 450,
+        stock: 10,
+        image: "carrera.webp",
+        description: "A miniature interpretation of the iconic Porsche 911. Known for its recognizable silhouette, rear-engine heritage, and timeless sports car design."
+    },
+    {
+        id: 2,
+        name: "Nissan Skyline GT-R R34",
+        category: "jdm",
+        brand: "Nissan",
+        type: "Japanese Sports Car",
+        year: "R34 generation",
+        price: 550,
+        stock: 8,
+        image: "r34.jpg",
+        description: "Inspired by the legendary Nissan Skyline GT-R R34. This miniature celebrates the car's distinctive body shape and performance heritage."
+    },
+    {
+        id: 3,
+        name: "Lamborghini Aventador",
+        category: "exotic",
+        brand: "Lamborghini",
+        type: "Supercar",
+        year: "Aventador series",
+        price: 600,
+        stock: 7,
+        image: "lambo.jpg",
+        description: "A miniature version inspired by the Lamborghini Aventador. Its dramatic proportions and aggressive styling make it a standout addition to an exotic car display."
+    },
+    {
+        id: 4,
+        name: "1969 Dodge Charger",
+        category: "muscle",
+        brand: "Dodge",
+        type: "American Muscle Car",
+        year: "1969",
+        price: 400,
+        stock: 12,
+        image: "dodge.webp",
+        description: "Inspired by the classic 1969 Dodge Charger. This model represents the bold styling and powerful image associated with American muscle cars."
+    },
+    {
+        id: 5,
+        name: "Toyota Supra MK-4",
+        category: "jdm",
+        brand: "Toyota",
+        type: "Japanese Sports Car",
+        year: "A80 generation",
+        price: 480,
+        stock: 9,
+        image: "mk4.jpg",
+        description: "A miniature inspired by the Toyota Supra MK-4. Recognized for its long hood, distinctive rear styling, and important place in Japanese sports car culture."
+    },
+    {
+        id: 6,
+        name: "Ford Mustang GT",
+        category: "muscle",
+        brand: "Ford",
+        type: "American Muscle Car",
+        year: "Mustang GT series",
+        price: 420,
+        stock: 11,
+        image: "musgt.webp",
+        description: "Inspired by the Ford Mustang GT, an iconic American performance car. Its sporty profile and muscular appearance make it a popular choice for collectors."
+    },
+    {
+        id: 7,
+        name: "McLaren P1",
+        category: "exotic",
+        brand: "McLaren",
+        type: "Hybrid Hypercar",
+        year: "P1 series",
+        price: 650,
+        stock: 6,
+        image: "mclaren.webp",
+        description: "A miniature inspired by the McLaren P1 hypercar. It celebrates advanced automotive engineering and aerodynamic design."
+    },
+    {
+        id: 8,
+        name: "Chevrolet Camaro",
+        category: "muscle",
+        brand: "Chevrolet",
+        type: "American Muscle Car",
+        year: "Camaro series",
+        price: 430,
+        stock: 10,
+        image: "camaro.webp",
+        description: "Inspired by the Chevrolet Camaro, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+    {
+        id: 9,
+        name: "Honda Civic Type R",
+        category: "jdm",
+        brand: "Honda",
+        type: "Performance Hatchback",
+        year: "Type R series",
+        price: 460,
+        stock: 8,
+        image: "typer.webp",
+        description: "A miniature inspired by the Honda Civic Type R. Known for its performance-focused design and racing-inspired details."
+    },
+    {
+        id: 10,
+        name: "Super Twin Mill",
+        category: "fantasy",
+        brand: "Hot Wheels Original",
+        type: "Fantasy Vehicle",
+        year: "Original Hot Wheels design",
+        price: 380,
+        stock: 15,
+        image: "twin.webp",
+        description: "Twin Mill is one of Hot Wheels' best-known original fantasy vehicle designs. Its unusual twin-engine appearance makes it recognizable."
+    },
+    {
+        id: 11,
+        name: "Treasure Hunt Collector Car",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Special Collector Release",
+        year: "Release varies",
+        price: 750,
+        stock: 4,
+        image: "last.jpg",
+        description: "A sample Treasure Hunt listing. Actual Treasure Hunt models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+    {
+        id: 12,
+        name: "Premium Race Car Transport Set",
+        category: "teamtransport",
+        brand: "Hot Wheels Premium",
+        type: "Car and Transporter Set",
+        year: "Release varies",
+        price: 1350,
+        stock: 3,
+        image: "ewan.jpg",
+        description: "A sample Team Transport-style collector set featuring a vehicle and transporter. These sets are designed for display and racing-themed collections."
+    },
+    {
+        id: 13,
+        name: "Ferrari 250 GTO",
+        category: "exotic",
+        brand: "Ferrari",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "ferrarigto.jpg",
+        description: "A sample exotic-car listing inspired by Ferrari's dramatic styling and racing heritage. Confirm the exact casting and release before purchasing."
+    },
+    {
+        id: 14,
+        name: "Fast Foodie",
+        category: "mainline",
+        brand: "Hot Wheels",
+        type: "Sport Compact",
+        year: "Fast series",
+        price: 250,
+        stock: 14,
+        image: "ff.jpg",
+        description: "A sample Fast Foodie listing. Actual Fast Foodie models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+    {
+        id: 15,
+        name: "Custom Fantasy Racer",
+        category: "fantasy",
+        brand: "Hot Wheels Original",
+        type: "Fantasy Vehicle",
+        year: "Fantasy series",
+        price: 300,
+        stock: 12,
+        image: "cfracer.webp",
+        description: "An imaginative fantasy racer with an exaggerated miniature vehicle design. Hot Wheels fantasy castings are known for creative shapes and playful concepts."
+    },
+    {
+        id: 16,
+        name: "Classic Chevrolet Corvette",
+        category: "mainline",
+        brand: "Chevrolet",
+        type: "American Sports Car",
+        year: "Corvette series",
+        price: 280,
+        stock: 10,
+        image: "corvette.webp",
+        description: "Inspired by the Chevrolet Corvette, a celebrated American sports car. This miniature is a fitting addition to a classic and modern performance collection."
+    },
+    {
+        id: 39,
+        name: "Muscle Mania",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "mania.jpg",
+        description: "A sample Muscle Mania listing. Actual Muscle Mania models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+    {
+        id: 17,
+        name: "'95 Mazda RX-7 FD3S",
+        category: "jdm",
+        brand: "Mazda",
+        type: "Japanese Sports Car",
+        year: "RX-7 series",
+        price: 280,
+        stock: 10,
+        image: "rx7.jpg",
+        description:
+            "Inspired by the Mazda RX-7, a celebrated Japanese " +
+            "sports car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 18,
+        name: "Honda Civic EK / EG Series",
+        category: "jdm",
+        brand: "Honda",
+        type: "Japanese Compact Car",
+        year: "Civic series",
+        price: 280,
+        stock: 10,
+        image: "eg.webp",
+        description:
+            "Inspired by the Honda Civic, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 19,
+        name: "Honda Civic Type R EK9",
+        category: "jdm",
+        brand: "Honda",
+        type: "Japanese Compact Car",
+        year: "Civic series",
+        price: 280,
+        stock: 10,
+        image: "EK9.jpg",
+        description:
+            "Inspired by the Honda Civic, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 20,
+        name: "Mitsubishi Lancer Evolution VI ",
+        category: "jdm",
+        brand: "Mitsubishi",
+        type: "Japanese Compact Car",
+        year: "Lancer series",
+        price: 280,
+        stock: 10,
+        image: "evo.jpg",
+        description:
+            "Inspired by the Mitsubishi Lancer, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 21,
+        name: "Subaru Impreza WRX STI GC8",
+        category: "jdm",
+        brand: "Subaru",
+        type: "Japanese Compact Car",
+        year: "Impreza series",
+        price: 280,
+        stock: 10,
+        image: "impreza.jpg",
+        description:
+            "Inspired by the Subaru Impreza, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 22,
+        name: "Honda S2000",
+        category: "jdm",
+        brand: "Honda",
+        type: "Japanese Compact Car",
+        year: "S2000 series",
+        price: 280,
+        stock: 10,
+        image: "s2k.avif",
+        description:
+            "Inspired by the Honda S2000, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 23,
+        name: "Nissan Fairlady Z (Z32)",
+        category: "jdm",
+        brand: "Nissan",
+        type: "Japanese Compact Car",
+        year: "Z series",
+        price: 280,
+        stock: 10,
+        image: "fairlady.webp",
+        description:
+            "Inspired by the Nissan Fairlady Z, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+    {
+        id: 24,
+        name: "Subaru Legacy B4 RSK",
+        category: "jdm",
+        brand: "Subaru",
+        type: "Japanese Compact Car",
+        year: "Legacy series",
+        price: 280,
+        stock: 10,
+        image: "legacy.jpg",
+        description:
+            "Inspired by the Subaru Legacy B4 RSK, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 25,
+        name: "Nissan Silvia S15",
+        category: "jdm",
+        brand: "Nissan",
+        type: "Japanese Compact Car",
+        year: "S series",
+        price: 280,
+        stock: 10,
+        image: "s15.avif",
+        description:
+            "Inspired by the Nissan Silvia S15, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 26,
+        name: "Toyota AE86 Corolla",
+        category: "jdm",
+        brand: "Toyota",
+        type: "Japanese Compact Car",
+        year: "AE86 series",
+        price: 280,
+        stock: 10,
+        image: "trueno.jpg",
+        description:
+            "Inspired by the Toyota AE86 Corolla, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 27,
+        name: "Honda Accord Euro R",
+        category: "jdm",
+        brand: "Honda",
+        type: "Japanese Compact Car",
+        year: "Accord series",
+        price: 280,
+        stock: 10,
+        image: "accord.jpg",
+        description:
+            "Inspired by the Honda Accord Euro R, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 28,
+        name: "Autozam AZ-1",
+        category: "jdm",
+        brand: "Mazda",
+        type: "Japanese Compact Car",
+        year: "Z series",
+        price: 280,
+        stock: 10,
+        image: "autozam.webp",
+        description:
+            "Inspired by th e Autozam AZ-1, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 29,
+        name: "Toyota Altezza RS200",
+        category: "jdm",
+        brand: "Toyota",
+        type: "Japanese Compact Car",
+        year: "RS series",
+        price: 280,
+        stock: 10,
+        image: "altezza.jpg",
+        description:
+            "Inspired by the Toyota Altezza RS200, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+    {
+        id: 30,
+        name: "Toyota Soarer",
+        category: "jdm",
+        brand: "Toyota",
+        type: "Japanese Compact Car",
+        year: "Soarer series",
+        price: 280,
+        stock: 10,
+        image: "soarer.webp",
+        description:
+            "Inspired by the Toyota Soarer, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 31,
+        name: "Mitsubishi FTO Eclipse",
+        category: "jdm",
+        brand: "Mitsubishi",
+        type: "Japanese Compact Car",
+        year: "FTO series",
+        price: 280,
+        stock: 10,
+        image: "eclipse.webp",
+        description:
+            "Inspired by the Nissan Fairlady Z, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 32,
+        name: "Toyota Starlet GT Turbo",
+        category: "jdm",
+        brand: "Toyota",
+        type: "Japanese Compact Car",
+        year: "GT series",
+        price: 280,
+        stock: 10,
+        image: "starlet.jpg",
+        description:
+            "Inspired by Toyota Starlet GT Turbo, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 33,
+        name: "Nissan Skyline Nismo GT-R35",
+        category: "jdm",
+        brand: "Nissan",
+        type: "Japanese Compact Car",
+        year: "GT series",
+        price: 280,
+        stock: 10,
+        image: "r35.jpg",
+        description:
+            "Inspired by Nissan Skyline Nismo GT-R35 , a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 34,
+        name: "Nissan 180SX",
+        category: "jdm",
+        brand: "Nissan",
+        type: "Japanese Compact Car",
+        year: "SX series",
+        price: 280,
+        stock: 10,
+        image: "180x.webp",
+        description:
+            "Inspired by the Nissan 180SX, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 35,
+        name: "Datsun 240Z",
+        category: "jdm",
+        brand: "Nissan",
+        type: "Japanese Compact Car",
+        year: "Z series",
+        price: 280,
+        stock: 10,
+        image: "datsun.webp",
+        description:
+            "Inspired by the Datsun 240Z, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 36,
+        name: "Mazda RX-3",
+        category: "jdm",
+        brand: "Mazda",
+        type: "Japanese Compact Car",
+        year: "RX series",
+        price: 280,
+        stock: 10,
+        image: "rx3.webp",
+        description:
+            "Inspired by the Mazda RX-3, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+    {
+        id: 37,
+        name: "Toyota Chaser",
+        category: "jdm",
+        brand: "Toyota",
+        type: "Japanese Compact Car",
+        year: "Chase series",
+        price: 280,
+        stock: 10,
+        image: "chaser.jpg",
+        description:
+            "Inspired by the Toyota Chase, a celebrated Japanese " +
+            "compact car. This miniature is a fitting addition to a collection " +
+            "focused on classic and modern performance vehicles."
+    },
+
+        {    id: 38,
+        name: "Pontiac GTO",
+        category: "muscle",
+        brand: "Pontiac",
+        type: "American Muscle Car",
+        year: "GTO series",
+        price: 430,
+        stock: 10,
+        image: "pontiac.webp",
+        description: "Inspired by the Pontiac GTO, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+     {    id: 40,
+        name: "Plymouth Hemi Cuda",
+        category: "muscle",
+        brand: "Ford",
+        type: "American Muscle Car",
+        year: "GT series",
+        price: 430,
+        stock: 10,
+        image: "plymouth.webp",
+        description: "Inspired by the Plymouth Hemi Cuda, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 41,
+        name: "Buick GSX",
+        category: "muscle",
+        brand: "Ford",
+        type: "American Muscle Car",
+        year: "GSX series",
+        price: 430,
+        stock: 10,
+        image: "gsx.webp",
+        description: "Inspired by the Buick GSX, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 42,
+        name: "Dodge Challenger",
+        category: "muscle",
+        brand: "Dodge",
+        type: "American Muscle Car",
+        year: "SRT series",
+        price: 430,
+        stock: 10,
+        image: "challenger.webp",
+        description: "Inspired by The Dodge Challenger, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 43,
+        name: "Ford Torino Cobra",
+        category: "muscle",
+        brand: "Ford",
+        type: "American Muscle Car",
+        year: "GT series",
+        price: 430,
+        stock: 10,
+        image: "torino.webp",
+        description: "Inspired by the Ford Torino Cobra, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 44,
+        name: "Chevrolet Nova SS",
+        category: "muscle",
+        brand: "Chevrolet",
+        type: "American Muscle Car",
+        year: "SS series",
+        price: 430,
+        stock: 10,
+        image: "novass.jpg",
+        description: "Inspired by the Chevrolet Nova SS, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 45,
+        name: "Dodge Dart Swinger 340",
+        category: "muscle",
+        brand: "Dodge",
+        type: "American Muscle Car",
+        year: "Dart series",
+        price: 430,
+        stock: 10,
+        image: "swinger.webp",
+        description: "Inspired by the Dodge Dart Swinger 340, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 46,
+        name: "Chevrolet Chevelle Malibu SS",
+        category: "muscle",
+        brand: "Chevrolet",
+        type: "American Muscle Car",
+        year: "SS series",
+        price: 430,
+        stock: 10,
+        image: "chavelle.avif",
+        description: "Inspired by the Chevrolet Chevelle Malibu SS, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 47,
+        name: "Pontiac Firebird Formula 400",
+        category: "muscle",
+        brand: "Pontiac",
+        type: "American Muscle Car",
+        year: "Firebird series",
+        price: 430,
+        stock: 10,
+        image: "firebird.webp",
+        description: "Inspired by the Pontiac Firebird Formula 400, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 48,
+        name: "Chevrolet Camaro ZL1",
+        category: "muscle",
+        brand: "Chevrolet",
+        type: "American Muscle Car",
+        year: "ZL series",
+        price: 430,
+        stock: 10,
+        image: "camarozl1.jpg",
+        description: "Inspired by the Chevrolet Camaro ZL1 , a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 49,
+        name: "Plymouth GT Barracuda",
+        category: "muscle",
+        brand: "Ford",
+        type: "American Muscle Car",
+        year: "GT series",
+        price: 430,
+        stock: 10,
+        image: "barracuda.webp",
+        description: "Inspired by the Plymouth GT Barracuda, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 50,
+        name: "Pontiac GTO Judge",
+        category: "muscle",
+        brand: "Pontiac",
+        type: "American Muscle Car",
+        year: "GTO series",
+        price: 430,
+        stock: 10,
+        image: "gtojudge.avif",
+        description: "Inspired by the Pontiac GTO Judge, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 51,
+        name: "Mercury Cougar Eliminator GT",
+        category: "muscle",
+        brand: "Ford",
+        type: "American Muscle Car",
+        year: "GT series",
+        price: 430,
+        stock: 10,
+        image: "cougar.webp",
+        description: "Inspired by the Mercury Cougar Eliminator GT, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 52,
+        name: "Plymouth Duster GT340",
+        category: "muscle",
+        brand: "Ford",
+        type: "American Muscle Car",
+        year: "GT series",
+        price: 430,
+        stock: 10,
+        image: "duster.webp",
+        description: "Inspired by the Plymouth Duster GT340, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 53,
+        name: "Chevrolet Monte Carlo SS",
+        category: "muscle",
+        brand: "Chevrolet",
+        type: "American Muscle Car",
+        year: "SS series",
+        price: 430,
+        stock: 10,
+        image: "montess.jpg",
+        description: "Inspired by the Chevrolet Monte Carlo SS, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 54,
+        name: "Dodge Charger Daytona",
+        category: "muscle",
+        brand: "Dodge",
+        type: "American Muscle Car",
+        year: "Charger series",
+        price: 430,
+        stock: 10,
+        image: "daytona.jpg",
+        description: "Inspired by the Dodge Charger Daytona, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 55,
+        name: "Oldsmobile Cutlass GTSupreme",
+        category: "muscle",
+        brand: "Ford",
+        type: "American Muscle Car",
+        year: "GT series",
+        price: 430,
+        stock: 10,
+        image: "supreme.jpg",
+        description: "Inspired by the Oldsmobile Cutlass GTSupreme, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 56,
+        name: "AMC Javelin SST",
+        category: "muscle",
+        brand: "Ford",
+        type: "American Muscle Car",
+        year: "SST series",
+        price: 430,
+        stock: 10,
+        image: "javelin.jpg",
+        description: "Inspired by the AMC Javelin SST, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 57,
+        name: "Ford Mustang Mach 1",
+        category: "muscle",
+        brand: "Ford",
+        type: "American Muscle Car",
+        year: "GT series",
+        price: 430,
+        stock: 10,
+        image: "mach1.webp",
+        description: "Inspired by the Ford Mustang Mach 1, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 58,
+        name: "Buick Skylark GS 455",
+        category: "muscle",
+        brand: "Ford",
+        type: "American Muscle Car",
+        year: "GS series",
+        price: 430,
+        stock: 10,
+        image: "skylark.jpg",
+        description: "Inspired by the Buick Skylark GS 455, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {    id: 59,
+        name: "Dodge Super GT-B",
+        category: "muscle",
+        brand: "Dodge",
+        type: "American Muscle Car",
+        year: "GT series",
+        price: 430,
+        stock: 10,
+        image: "superbee.webp",
+        description: "Inspired by the Dodge Super GT-B, a well-known American performance car. The miniature captures its sporty proportions and bold road presence."
+    },
+
+    {
+        id: 60,
+        name: "Pagani Zonda F",
+        category: "exotic",
+        brand: "Pagani",
+        type: "Supercar",
+        year: "F series",
+        price: 600,
+        stock: 7,
+        image: "pagani.jpeg",
+        description: "A miniature version inspired by the Pagani Zonda F. Its dramatic proportions and aggressive styling make it a standout addition to an exotic car display."
+    },
+
+    {
+        id: 61,
+        name: "Koenigsegg CCX",
+        category: "exotic",
+        brand: "Koenigsegg",
+        type: "Supercar",
+        year: "CCX series",
+        price: 600,
+        stock: 7,
+        image: "ccxr.png",
+        description: "A miniature version inspired by the Koenigsegg CCX. Its dramatic proportions and aggressive styling make it a standout addition to an exotic car display."
+    },
+
+    {
+        id: 62,
+        name: "Pagani Huayra",
+        category: "exotic",
+        brand: "Pagani",
+        type: "Supercar",
+        year: "Huayra series",
+        price: 600,
+        stock: 7,
+        image: "huayra.jpg",
+        description: "A miniature version inspired by the Pagani Huayra. Its dramatic proportions and aggressive styling make it a standout addition to an exotic car display."
+    },
+
+    {
+        id: 63,
+        name: "Hot Wheels Dream Garage",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Cars",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "hwdream.jpg",
+        description: "A sample Dream Garage listing. Actual Dream Garage models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 64,
+        name: "McMURTY SPEIRLING",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "speirling.jpg",
+        description: "A sample Exotics listing. Actual McMurtry Spéirling models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 65,
+        name: "BAT MOBILE",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "batmobile.jpg",
+        description: "A sample Batman listing. Actual Batmobile models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 66,
+        name: "Drop Tops",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "droptops.jpg",
+        description: "A sample Drop Tops listing. Actual Drop Tops models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 67,
+        name: "X-Raycers",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "X-Raycers.jpg",
+        description: "A sample X-Raycers listing. Actual X-Raycers models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 68,
+        name: "HW EV",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "HWEV.jpg",
+        description: "A sample HW EV listing. Actual HW EV models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 69,
+        name: "Nightspeed",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "Nightspeed.jpg",
+        description: "A sample Nightspeed listing. Actual Nightspeed models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 70,
+        name: "Experimotors",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "Experimotors.jpg",
+        description: "A sample Experimotors listing. Actual Experimotors models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 71,
+        name: "Truck & Off-Road",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "Truck&Off-Road.jpg",
+        description: "A sample Truck & Off-Road listing. Actual Truck & Off-Road models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 72,
+        name: "HW J-Imports",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "HWJ-Imports.jpg",
+        description: "A sample HW J-Imports listing. Actual HW J-Imports models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 73,
+        name: " HW Daredevils",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "daredevils.jpg",
+        description: "A sample HW Daredevils listing. Actual HW Daredevils models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 74,
+        name: "Rod Squad",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "rodsquad.jpg",
+        description: "A sample Rod Squad listing. Actual Rod Squad models vary by release. Check the packaging and release information to confirm the exact model.",
+    },
+
+    {
+        id: 75,
+        name: "HW Modified",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "hwmod.jpg",
+        description: "A sample HW Modified listing. Actual HW Modified models vary by release. Check the packaging and release information to confirm the exact model.",
+    },
+
+    {
+        id: 76,
+        name: "HW Race Day",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "rcday.jpg",
+        description: "A sample HW Race Day listing. Actual HW Race Day models vary by release. Check the packaging and release information to confirm the exact model.",
+    },
+
+    {
+        id: 77,
+        name: "HW Celebration Racers",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "celeb.jpg",
+        description: "A sample HW Celebration Racers listing. Actual HW Celebration Racers models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 78,
+        name: "How Wheels The Then & Now",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "then.jpg",
+        description: "A sample Then & Now listing. Actual Then & Now models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 79,
+        name: "Street Beasts",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "beasts.jpg",
+        description: "A sample Street Beasts listing. Actual Street Beasts models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 80,
+        name: "Hot Wheels Art Cars",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "artcars.jpg",
+        description: "A sample Art Cars listing. Actual Art Cars models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 81,
+        name: "Hot Wheels City",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "city.jpg",
+        description: "A sample Hot Wheels City listing. Actual Hot Wheels City models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 82,
+        name: "Hot Wheels Rescue",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "rescue.jpg",
+        description: "A sample HW Rescue listing. Actual HW Rescue models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 83,
+        name: "Hot Trucks",
+        category: "mainline",
+        brand: "Mattel",
+        type: "Diecast Car",
+        year: "Dream Garage Series",
+        price: 250,
+        stock: 14,
+        image: "hottrucks.jpg",
+        description: "A sample Hot Trucks listing. Actual Hot Trucks models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 84,
+        name: "Bone Shaker",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Hot Rod",
+        year: "First Editions",
+        price: 250,
+        stock: 14,
+        image: "bone.webp",
+        description: "A sample Bone Shaker listing. Actual Bone Shaker models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 85,
+        name: "Deora II",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Concept Pickup",
+        year: "First Editions",
+        price: 250,
+        stock: 14,
+        image: "deora.avif",
+        description: "A sample Deora II listing. Actual Deora II models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 86,
+        name: "Rip Rod",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "HW Racing",
+        year: "Off-Road Buggy",
+        price: 250,
+        stock: 14,
+        image: "riprod.jpg",
+        description: "A sample Rip Rod listing. Actual Rip Rod models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 87,
+        name: "Loop Coupe",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "HW Stunt",
+        year: "Loop Car",
+        price: 250,
+        stock: 14,
+        image: "loopcoupe.webp",
+        description: "A sample Loop Coupe listing. Actual Loop Coupe models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 88,
+        name: "Rodger Dodger",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Flying Colors",
+        year: "Muscle Car",
+        price: 250,
+        stock: 14,
+        image: "rodger.webp",
+        description: "A sample Rodger Dodger listing. Actual Rodger Dodger models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 89,
+        name: "Purple Passion",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Custom Hot Rod",
+        year: "First Editions",
+        price: 250,
+        stock: 14,
+        image: "purplepassion.jpg",
+        description: "A sample Purple Passion listing. Actual Purple Passion models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 90,
+        name: "Night Shifter",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Pursuit Car",
+        year: "2010",
+        price: 250,
+        stock: 14,
+        image: "nightshifter.jpg",
+        description: "A sample Night Shifter listing. Actual Night Shifter models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 91,
+        name: "Bad to the Blade",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Formula Car",
+        year: "2013",
+        price: 250,
+        stock: 14,
+        image: "blade.webp",
+        description: "A sample Bad to the Blade listing. Actual Bad to the Blade models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 92,
+        name: "HW Prototype 12",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Hypercar",
+        year: "2017",
+        price: 250,
+        stock: 14,
+        image: "proto12.webp",
+        description: "A sample HW Prototype 12 listing. Actual HW Prototype 12 models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 93,
+        name: "Mach Speeder",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Futuristic Race Car",
+        year: "2013",
+        price: 250,
+        stock: 14,
+        image: "mach.jpg",
+        description: "A sample Mach Speeder listing. Actual Mach Speeder models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+    { 
+        
+        id: 94,
+        name: "2 Jet Z",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Jet-Powered Concept Car",
+        year: "2020",
+        price: 250,
+        stock: 14,
+        image: "jetz.webp",
+        description: "A sample 2 Jet Z listing. Actual 2 Jet Z models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 95,
+        name: "El Superfasto",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Hot Rod",
+        year: "2017",
+        price: 250,
+        stock: 14,
+        image: "fasto.jpg",
+        description: "A sample El Superfasto listing. Actual El Superfasto models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 96,
+        name: "Sharkruiser",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Shark Bite",
+        year: "2016",
+        price: 250,
+        stock: 14,
+        image: "shark.png",
+        description: "A sample Sharkruiser listing. Actual Sharkruiser models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 97,
+        name: "Street Creeper",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Custom Hot Rod",
+        year: "2011",
+        price: 250,
+        stock: 14,
+        image: "streetceeper.webp",
+        description: "A sample Street Creeper listing. Actual Street Creeper models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 98,
+        name: "16 Angels Hot Wheels",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Custom Hot Rod",
+        year: "2006",
+        price: 250,
+        stock: 14,
+        image: "16angels.webp",
+        description: "A sample 16 Angels listing. Actual 16 Angels models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 99,
+        name: "Way 2 Fast",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Open-Wheel Hot Rod",
+        year: "1997",
+        price: 250,
+        stock: 14,
+        image: "2fast.jpg",
+        description: "A sample Way 2 Fast listing. Actual Way 2 Fast models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 100,
+        name: "Hollowback",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Metal Maniacs",
+        year: "2005",
+        price: 250,
+        stock: 14,
+        image: "hollowback.webp",
+        description: "A sample Hollowback listing. Actual Hollowback models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 101,
+        name: "Surf N Turf",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Beach Buggy",
+        year: "2015",
+        price: 250,
+        stock: 14,
+        image: "surf.webp",
+        description: "A sample Surf N Turf listing. Actual Surf N Turf models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 102,
+        name: "Hotweiler",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Animal Monster Truck",
+        year: "2018",
+        price: 250,
+        stock: 14,
+        image: "weiler.webp",
+        description: "A sample Hotweiler listing. Actual Hotweiler models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 103,
+        name: "Duck N Roll",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Animal Race Car",
+        year: "2018",
+        price: 250,
+        stock: 14,
+        image: "duck.webp",
+        description: "A sample Duck N Roll listing. Actual Duck N Roll models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 104,
+        name: "Time Attaxi",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Hot Taxi",
+        year: "2018",
+        price: 250,
+        stock: 14,
+        image: "time.jpg",
+        description: "A sample Time Attaxi listing. Actual Time Attaxi models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 105,
+        name: "Winning Formula",
+        category: "fantasy",
+        brand: "Hot Wheels",
+        type: "Formula Race Car",
+        year: "2018",
+        price: 250,
+        stock: 14,
+        image: "winning.webp",
+        description: "A sample Winning Formula listing. Actual Winning Formula models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 169,
+        name: "Cone Shaker",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Hot Rod",
+        year: "2026",
+        price: 250,
+        stock: 14,
+        image: "coneshaker.avif",
+        description: "A sample Cone Shaker listing. Actual Cone Shaker models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 106,
+        name: "Hot Wheengs",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Food Truck",
+        year: "2026",
+        price: 250,
+        stock: 14,
+        image: "wheengs.webp",
+        description: "A sample Hot Wheengs listing. Actual Hot Wheengs models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 107,
+        name: "Electro Silhouette",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Futuristic Race Car",
+        year: "2026",
+        price: 250,
+        stock: 14,
+        image: "electro.webp",
+        description: "A miniature inspired by the Volkswagen Golf GTI. The GTI combines practical hatchback proportions with a sporty identity."
+    },
+
+    { 
+        
+        id: 108,
+        name: "92 Dodge Viper",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Sports Car",
+        year: "2026",
+        price: 250,
+        stock: 14,
+        image: "92viperr.webp",
+        description: "A sample '92 Dodge Viper listing. Actual '92 Dodge Viper models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 109,
+        name: "87 Buick Regal GNX",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Muscle Car",
+        year: "2026",
+        price: 250,
+        stock: 14,
+        image: "buick.webp",
+        description: "A sample '87 Buick Regal GNX listing. Actual '87 Buick Regal GNX models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 110,
+        name: "Humvee",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Hot Military Truck",
+        year: "2019",
+        price: 250,
+        stock: 14,
+        image: "humvee.png",
+        description: "A sample Humvee listing. Actual Humvee models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 111,
+        name: "Bazoomka",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Delivery Van",
+        year: "2019",
+        price: 250,
+        stock: 14,
+        image: "bazoomka.jpg",
+        description: "A sample Bazoomka listing. Actual Bazoomka models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 112,
+        name: "Sting Rod",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Custom Hot Rod",
+        year: "2019",
+        price: 250,
+        stock: 14,
+        image: "stingrod.webp",
+        description: "A sample Sting Rod listing. Actual Sting Rod models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 113,
+        name: "69 Chevelle",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Classic Muscle Car",
+        year: "2019",
+        price: 250,
+        stock: 14,
+        image: "chevelle.jpg",
+        description: "A sample '69 Chevelle listing. Actual '69 Chevelle models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 114,
+        name: "Chill Mill",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Ice Cream Truck",
+        year: "2025",
+        price: 250,
+        stock: 14,
+        image: "chill.webp",
+        description: "A sample Chill Mill listing. Actual Chill Mill models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 115,
+        name: "Fishd And Chipd",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Food Truck",
+        year: "2025",
+        price: 250,
+        stock: 14,
+        image: "fishd.webp",
+        description: "A sample Fish'd And Chip'd listing. Actual Fish'd And Chip'd models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 116,
+        name: "Ford Performance Supervan 4",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Hot Race Van",
+        year: "2025",
+        price: 250,
+        stock: 14,
+        image: "supervan.webp",
+        description: "A sample Ford Performance Supervan 4 listing. Actual Ford Performance Supervan 4 models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 117,
+        name: "Tooligan",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Tool Truck",
+        year: "2024",
+        price: 250,
+        stock: 14,
+        image: "tooligan.webp",
+        description: "A sample Tooligan listing. Actual Tooligan models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 118,
+        name: "Aint Fare",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "City Car",
+        year: "2024",
+        price: 250,
+        stock: 14,
+        image: "aintfare.jpg",
+        description: "A sample Ain't Fare listing. Actual Ain't Fare models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 119,
+        name: "Draggin Wagon",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Station Wagon",
+        year: "2024",
+        price: 250,
+        stock: 14,
+        image: "dragwagon.webp",
+        description: "A sample Draggin' Wagon listing. Actual Draggin' Wagon models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 120,
+        name: "Car-de-Asada",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Food Truck",
+        year: "2024",
+        price: 250,
+        stock: 14,
+        image: "asada.webp",
+        description: "A sample Car-de-Asada listing. Actual Car-de-Asada models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 121,
+        name: "Porsche 928S Safari",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Rally Sports Car",
+        year: "2024",
+        price: 250,
+        stock: 14,
+        image: "safari.webp",
+        description: "A sample Porsche 928S Safari listing. Actual Porsche 928S Safari models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 122,
+        name: "Baja Bone Shaker",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Off-Road Hot Rod",
+        year: "2023",
+        price: 250,
+        stock: 14,
+        image: "baja.jpg",
+        description: "A sample Baja Bone Shaker listing. Actual Baja Bone Shaker models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 123,
+        name: "Sandivore Hot Wheels",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Off-Road Buggy",
+        year: "2022",
+        price: 250,
+        stock: 14,
+        image: "sandivore.webp",
+        description: "A sample Sandivore listing. Actual Sandivore models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 124,
+        name: "Rockster ",
+        category: "treasure",
+        brand: "Volkswagen",
+        type: "Off-Road Truck",
+        year: "2022",
+        price: 250,
+        stock: 14,
+        image: "rockster.webp",
+        description: "A sample Rockster listing. Actual Rockster models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 125,
+        name: "Track Manga",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Hot Race Car",
+        year: "2023",
+        price: 250,
+        stock: 14,
+        image: "trackmanga.webp",
+        description: "A sample Track Manga listing. Actual Track Manga models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 126,
+        name: "16 Cadillac ATS-V R",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Race Car",
+        year: "2022",
+        price: 250,
+        stock: 14,
+        image: "cardillac.webp",
+        description: "A sample '16 Cadillac ATS-V.R listing. Actual '16 Cadillac ATS-V.R models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 127,
+        name: "5 Alarm ",
+        category: "treasure",
+        brand: "Hot Wheels",
+        type: "Fire Truck",
+        year: "2022",
+        price: 250,
+        stock: 14,
+        image: "5alarm.webp",
+        description: "A sample 5 Alarm listing. Actual Alarm models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 128,
+        name: "66 Super Nova + Retro Rig",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "Muscle Car + Hauler",
+        year: "2020",
+        price: 250,
+        stock: 14,
+        image: "snrr.jpg",
+        description: "A sample '66 Super Nova + Retro Rig listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 129,
+        name: "72 Chevy Ramp Truck + 66 Corvette",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "Race Car + Hauler",
+        year: "2020",
+        price: 250,
+        stock: 14,
+        image: "cvrc.jpg",
+        description: "A sample '72 Chevy Ramp Truck + '66 Corvette listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 130,
+        name: "Nissan Skyline GT-R + K2 Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "JDM Sports Car + Hauler",
+        year: "2020",
+        price: 250,
+        stock: 14,
+        image: "nsgt.webp",
+        description: "A sample Nissan Skyline GT-R + K2 Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 131,
+        name: "71 Datsun 240Z + Sakura Sprinter",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "JDM Sports Car + Hauler",
+        year: "2020",
+        price: 250,
+        stock: 14,
+        image: "dss.jpg",
+        description: "A sample '71 Datsun 240Z + Sakura Sprinter listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 132,
+        name: "67 Camaro + Chevy C-10 Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "Muscle Car + Hauler",
+        year: "2020",
+        price: 250,
+        stock: 14,
+        image: "ccc.webp",
+        description: "A sample '67 Camaro + Chevy C-10 Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 133,
+        name: "69 Ford Mustang Boss 302 + Ford C-8000 Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "Muscle Car + Hauler",
+        year: "2021",
+        price: 250,
+        stock: 14,
+        image: "fmb.jpg",
+        description: "A sample '69 Ford Mustang Boss 302 + Ford C-8000 Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 134,
+        name: "70 Plymouth Barracuda + Dodge D-100 Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "Muscle Car + Hauler",
+        year: "2021",
+        price: 250,
+        stock: 14,
+        image: "pbd.jpg",
+        description: "A sample '70 Plymouth Barracuda + Dodge D-100 Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 135,
+        name: "20 Ford Mustang RTR Spec 5 + Ford F-150 Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "Drift Car + Hauler",
+        year: "2020",
+        price: 250,
+        stock: 14,
+        image: "rtr.webp",
+        description: "A sample '20 Ford Mustang RTR Spec 5 + Ford F-150 Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 136,
+        name: "71 BRE Datsun 510 + BRE Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "Race Car + Hauler",
+        year: "2022",
+        price: 250,
+        stock: 14,
+        image: "bre.webp",
+        description: "A sample '71 BRE Datsun 510 + BRE Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 137,
+        name: "93 Mazda RX-7 + Mazda 787B Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "JDM Sports Car + Hauler",
+        year: "2020",
+        price: 250,
+        stock: 14,
+        image: "sn.webp",
+        description: "A sample '93 Mazda RX-7 + Mazda 787B Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 138,
+        name: "94 Toyota Supra + K2 Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "Muscle Car + Hauler",
+        year: "2020",
+        price: 250,
+        stock: 14,
+        image: "ts.webp",
+        description: "A sample '94 Toyota Supra + K2 Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 139,
+        name: "70 Pontiac GTO + Pontiac Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "Muscle Car + Hauler",
+        year: "2022",
+        price: 250,
+        stock: 14,
+        image: "pgto.jpg",
+        description: "A sample '70 Pontiac GTO + Pontiac Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 140,
+        name: "65 Mercury Comet Cyclone + Ford C-8000",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "Muscle Car + Hauler",
+        year: "2021",
+        price: 250,
+        stock: 14,
+        image: "mcc.webp",
+        description: "A sample '65 Mercury Comet Cyclone + Ford C-8000 listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 141,
+        name: "68 Ford Mustang + Ford C-8000 Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "Muscle Car + Hauler",
+        year: "2023",
+        price: 250,
+        stock: 14,
+        image: "fmfc.webp",
+        description: "A sample '68 Ford Mustang + Ford C-8000 Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 142,
+        name: "Lamborghini Countach LP5000 + Lamborghini Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "Supercar + Hauler",
+        year: "2023",
+        price: 250,
+        stock: 14,
+        image: "lclp.webp",
+        description: "A sample Lamborghini Countach LP5000 + Lamborghini Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 143,
+        name: "2018 Ford GT + Ford Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "Muscle Car + Hauler",
+        year: "2025",
+        price: 250,
+        stock: 14,
+        image: "fgtfh.webp",
+        description: "A sample 2018 Ford GT + Ford Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 144,
+        name: "2005 Ford GT + Ford Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "Muscle Car + Hauler",
+        year: "2024",
+        price: 250,
+        stock: 14,
+        image: "he.webp",
+        description: "A sample 2005 Ford GT + Ford Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 145,
+        name: "2000 Honda S2000 + Honda Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "JDM Roadster + Hauler",
+        year: "2025",
+        price: 250,
+        stock: 14,
+        image: "hnd.jpg",
+        description: "A sample 2000 Honda S2000 + Honda Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 146,
+        name: "Toyota Supra + Toyota Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "JDM Car + Hauler",
+        year: "2020",
+        price: 250,
+        stock: 14,
+        image: "tyt.jpg",
+        description: "A sample Toyota Supra + Toyota Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 147,
+        name: "MG Metro 6R4 + MG Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "JDM Car + Hauler",
+        year: "2020",
+        price: 250,
+        stock: 14,
+        image: "mg].webp",
+        description: "A sample MG Metro 6R4 + MG Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 148,
+        name: "Volkswagen Classic Bug",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "JDM Car + Hauler",
+        year: "2020",
+        price: 250,
+        stock: 14,
+        image: "vwg.jpg",
+        description: "A sample Volkswagen Classic Bug listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 149,
+        name: "DMC Dolorean + Rally Hauler",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "JDM Car + Hauler",
+        year: "2020",
+        price: 250,
+        stock: 14,
+        image:"dolorean.webp",
+        description: "A sample DMC DeLorean + Rally Hauler listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    { 
+        
+        id: 150,
+        name: "ALFA ROMEO 255 V6 + FLEET FLYER",
+        category: "teamtransport",
+        brand: "Hot Wheels",
+        type: "JDM Car + Hauler",
+        year: "2020",
+        price: 250,
+        stock: 14,
+        image:"alfa.webp",
+        description: "A sample Alfa Romeo 155 V6 + Fleet Flyer listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 151,
+        name: "Maserati MC20",
+        category: "exotic",
+        brand: "Ferrari",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "maserati.avif",
+        description: "A sample Maserati MC20 listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 152,
+        name: "Rimac Nevera",
+        category: "exotic",
+        brand: "Ferrari",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "rimac.webp",
+        description: "A sample Rimac Nevera listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 153,
+        name: "Lotus Evija",
+        category: "exotic",
+        brand: "Ferrari",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "lotus.jpg",
+        description: "A sample Lotus Evija listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 154,
+        name: "Aston Martin Valkyrie",
+        category: "exotic",
+        brand: "Ferrari",
+        type: "Exotic Hyper Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "ashton.webp",
+        description: "A sample Aston Martin Valkyrie listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 155,
+        name: "Bugatti Chiron",
+        category: "exotic",
+        brand: "Ferrari",
+        type: "Exotic Hyper Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "bugatti.webp",
+        description: "A sample Bugatti Chiron listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 156,
+        name: "Aston Martin Vulcan",
+        category: "exotic",
+        brand: "Aston Martin",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "vulcan.jpg",
+        description: "A sample Aston Martin Vulcan listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 157,
+        name: "Porsche 917K",
+        category: "exotic",
+        brand: "Porsche",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "917kh.jpg",
+        description: "A sample Porsche 917K listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 158,
+        name: "Porsche 959",
+        category: "exotic",
+        brand: "Porsche",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "959.jpg",
+        description: "A sample Porsche 959 listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 159,
+        name: "Koenigsegg Gemera",
+        category: "exotic",
+        brand: "Koenigsegg",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "gemera.jpg",
+        description: "A sample Koenigsegg Gemera listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 160,
+        name: "Bugatti Divo",
+        category: "exotic",
+        brand: "Bugatti",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "divo.webp",
+        description: "A sample Bugatti Divo listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 161,
+        name: "Lamborghini Diablo VT",
+        category: "exotic",
+        brand: "Lamborghini",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "diablo.webp",
+        description: "A sample Lamborghini Diablo VT listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 162,
+        name: "Lamborghini Reventon",
+        category: "exotic",
+        brand: "Lamborghini",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "reventon.webp",
+        description: "A sample Lamborghini Reventon listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 163,
+        name: "McLaren Solus GT",
+        category: "exotic",
+        brand: "McLaren",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "solus.jpg",
+        description: "A sample McLaren Solus GT listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 164,
+        name: "Pagani Utopia",
+        category: "exotic",
+        brand: "Pagani",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "utopia.webp",
+        description: "A sample Pagani Utopia listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 165,
+        name: "Bugatti Bolide",
+        category: "exotic",
+        brand: "Bugatti",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "bolide.avif",
+        description: "A sample Bugatti Bolide listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 166,
+        name: "Bugatti Veyron",
+        category: "exotic",
+        brand: "Bugatti",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "veyron.jpg",
+        description: "A sample Bugatti Veyron listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 167,
+        name: "Lamborghini Huracan Coupe",
+        category: "exotic",
+        brand: "Lamborghini",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "huracan.jpg",
+        description: "A sample Lamborghini Huracan Coupe listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    {
+        id: 168,
+        name: "Chevrolet Corvette C8 Z06",
+        category: "exotic",
+        brand: "Chevrolet",
+        type: "Exotic Sports Car",
+        year: "Model varies",
+        price: 700,
+        stock: 5,
+        image: "c8.webp",
+        description: "A sample Chevrolet Corvette C8 Z06 listing. Actual models vary by release. Check the packaging and release information to confirm the exact model."
+    },
+
+    
+
+    
+
+    
+
+    
+
+];
+
+
+let selectedCategory = "all";
+let cart = [];
+let toastTimer;
+
+// ELEMENTS
+const $ = id => document.getElementById(id);
+
+const productGrid = $("productGrid");
+const searchInput = $("searchInput");
+const sortFilter = $("sortFilter");
+const cartCount = $("cartCount");
+const cartItems = $("cartItems");
+const cartTotal = $("cartTotal");
+const detailsModal = $("detailsModal");
+const cartModal = $("cartModal");
+const detailsContent = $("detailsContent");
+const toast = $("toast");
+
+// HELPERS
+const formatPrice = price =>
+    "₱" + Number(price).toLocaleString("en-PH");
+
+const escapeHTML = value =>
+    String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+
+const getProduct = id =>
+    products.find(p => p.id === Number(id));
+
+function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+    }, 2400);
+}
+
+function handleImageError(image) {
+    image.style.display = "none";
+
+    const fallback = document.createElement("div");
+    fallback.className = "image-fallback";
+    fallback.textContent = "IMAGE NOT AVAILABLE";
+
+    image.parentElement.appendChild(fallback);
+}
+
+// SAVE AND LOAD CART
+function saveCart() {
+    try {
+        localStorage.setItem(
+            "hotWheelsVaultCart",
+            JSON.stringify(cart)
+        );
+    } catch (error) {
+        console.warn("Cart could not be saved.", error);
+    }
+}
+
+function loadCart() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem("hotWheelsVaultCart") || "[]"
+        );
+
+        cart = Array.isArray(saved)
+            ? saved.map(item => {
+                const product = getProduct(item.id);
+
+                if (!product) return null;
+
+                const quantity = Math.max(
+                    0,
+                    Math.min(
+                        product.stock,
+                        Math.floor(Number(item.quantity) || 0)
+                    )
+                );
+
+                return quantity > 0
+                    ? { id: product.id, quantity }
+                    : null;
+            }).filter(Boolean)
+            : [];
+
+    } catch (error) {
+        cart = [];
+        console.warn("Cart could not be loaded.", error);
+    }
+}
+
+// DISPLAY PRODUCTS
+function renderProducts() {
+    const search = searchInput.value.trim().toLowerCase();
+    const sort = sortFilter.value;
+
+    let filtered = products.filter(p => {
+        const matchesCategory =
+            selectedCategory === "all" ||
+            p.category === selectedCategory;
+
+        const text = [
+            p.name, p.brand, p.type, p.category, p.year
+        ].join(" ").toLowerCase();
+
+        return matchesCategory && text.includes(search);
+    });
+
+    if (sort === "low") {
+        filtered.sort((a, b) => a.price - b.price);
+    } else if (sort === "high") {
+        filtered.sort((a, b) => b.price - a.price);
+    } else if (sort === "name") {
+        filtered.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    $("productCount").textContent =
+        `${filtered.length} PRODUCTS`;
+
+    if (!filtered.length) {
+        productGrid.innerHTML = `
+            <div class="empty-message">
+                <h3>No cars found.</h3>
+                <p>Try another search term or choose a different category.</p>
+            </div>`;
+        return;
+    }
+
+    productGrid.innerHTML = filtered.map(p => `
+        <article class="product-card">
+
+            <div class="product-image"
+                data-details="${p.id}"
+                role="button"
+                tabindex="0"
+                aria-label="View ${escapeHTML(p.name)} details">
+
+                <img src="${escapeHTML(p.image)}"
+                    alt="${escapeHTML(p.name)}"
+                    loading="lazy">
+            </div>
+
+            <div class="product-info">
+
+                <span class="product-series">
+                    ${escapeHTML(p.category.toUpperCase())} COLLECTION
+                </span>
+
+                <h3>${escapeHTML(p.name)}</h3>
+
+                <p>${escapeHTML(p.brand)} • ${escapeHTML(p.type)}</p>
+
+                <div class="product-bottom">
+                    <span class="price">${formatPrice(p.price)}</span>
+
+                    <div class="product-buttons">
+                        <button class="details-btn"
+                            data-details="${p.id}">
+                            Details
+                        </button>
+
+                        <button class="add-btn"
+                            data-add="${p.id}">
+                            Add +
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </article>
+    `).join("");
+
+    productGrid.querySelectorAll("img").forEach(img => {
+        img.addEventListener("error", () => handleImageError(img), {
+            once: true
+        });
+    });
+}
+
+// CATEGORY FILTER
+function setCategory(category) {
+    selectedCategory = category;
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.toggle(
+            "active",
+            btn.dataset.category === category
+        );
+    });
+
+    renderProducts();
+}
+
+document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        setCategory(btn.dataset.category);
+        $("shop").scrollIntoView({ behavior: "smooth" });
+    });
+});
+
+// SEARCH AND SORT
+searchInput.addEventListener("input", renderProducts);
+sortFilter.addEventListener("change", renderProducts);
+
+$("searchButton").addEventListener("click", () => {
+    renderProducts();
+    $("shop").scrollIntoView({ behavior: "smooth" });
+});
+
+// MODALS
+function openModal(modal) {
+    modal.classList.add("show");
+    document.body.classList.add("modal-open");
+}
+
+function closeModal(modal) {
+    modal.classList.remove("show");
+
+    if (!document.querySelector(".modal.show")) {
+        document.body.classList.remove("modal-open");
+    }
+}
+
+function showDetails(id) {
+    const p = getProduct(id);
+    if (!p) return;
+
+    detailsContent.innerHTML = `
+        <div class="details-layout">
+
+            <div class="details-image">
+                <img src="${escapeHTML(p.image)}"
+                    alt="${escapeHTML(p.name)}">
+            </div>
+
+            <div class="details-text">
+
+                <span class="product-series">
+                    ${escapeHTML(p.category.toUpperCase())} COLLECTION
+                </span>
+
+                <h2>${escapeHTML(p.name)}</h2>
+
+                <p>${escapeHTML(p.description)}</p>
+
+                <ul class="spec-list">
+                    <li><strong>Brand:</strong> ${escapeHTML(p.brand)}</li>
+                    <li><strong>Vehicle Type:</strong> ${escapeHTML(p.type)}</li>
+                    <li><strong>Series / Year:</strong> ${escapeHTML(p.year)}</li>
+                    <li><strong>Category:</strong> ${escapeHTML(p.category)}</li>
+                    <li><strong>Available Stock:</strong> ${p.stock}</li>
+                </ul>
+
+                <div class="details-price">
+                    ${formatPrice(p.price)}
+                </div>
+
+                <button class="add-btn" data-add="${p.id}">
+                    ADD TO CART
+                </button>
+            </div>
+        </div>
+    `;
+
+    const img = detailsContent.querySelector("img");
+
+    img.addEventListener("error", () => handleImageError(img), {
+        once: true
+    });
+
+    openModal(detailsModal);
+}
+
+$("openCartButton").addEventListener("click", () => {
+    updateCart();
+    openModal(cartModal);
+});
+
+document.querySelectorAll("[data-close]").forEach(btn => {
+    btn.addEventListener("click", () => {
+        closeModal(
+            btn.dataset.close === "details"
+                ? detailsModal
+                : cartModal
+        );
+    });
+});
+
+[detailsModal, cartModal].forEach(modal => {
+    modal.addEventListener("click", event => {
+        if (event.target === modal) closeModal(modal);
+    });
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeModal(detailsModal);
+        closeModal(cartModal);
+    }
+
+    if (
+        (event.key === "Enter" || event.key === " ") &&
+        event.target.matches(".product-image")
+    ) {
+        event.preventDefault();
+        showDetails(event.target.dataset.details);
+    }
+});
+
+// ADD TO CART
+function addToCart(id) {
+    const p = getProduct(id);
+    if (!p) return;
+
+    let item = cart.find(item => item.id === p.id);
+
+    if ((item?.quantity || 0) >= p.stock) {
+        showToast("Maximum available stock reached.");
+        return;
+    }
+
+    if (item) {
+        item.quantity++;
+    } else {
+        cart.push({ id: p.id, quantity: 1 });
+    }
+
+    saveCart();
+    updateCart();
+    showToast(p.name + " added to your cart.");
+}
+
+// DISPLAY CART
+function updateCart() {
+    const totalQuantity = cart.reduce(
+        (sum, item) => sum + item.quantity, 0
+    );
+
+    cartCount.textContent = totalQuantity;
+
+    let total = 0;
+
+    if (!cart.length) {
+        cartItems.innerHTML = `
+            <div class="empty-cart">
+                <h3>Your shopping cart is empty.</h3>
+                <p>Discover your next favorite miniature car!</p>
+            </div>`;
+
+        cartTotal.textContent = formatPrice(0);
+        return;
+    }
+
+    cartItems.innerHTML = cart.map(item => {
+        const p = getProduct(item.id);
+        if (!p) return "";
+
+        const subtotal = p.price * item.quantity;
+        total += subtotal;
+
+        return `
+            <div class="cart-row">
+
+                <div class="cart-row-info">
+                    <strong>${escapeHTML(p.name)}</strong>
+                    <small>${formatPrice(p.price)} each</small>
+                    <small>Subtotal: ${formatPrice(subtotal)}</small>
+                </div>
+
+                <div class="qty-controls">
+                    <button data-quantity="${p.id}"
+                        data-change="-1">−</button>
+
+                    <span>${item.quantity}</span>
+
+                    <button data-quantity="${p.id}"
+                        data-change="1">+</button>
+                </div>
+
+                <button class="remove-btn"
+                    data-remove="${p.id}">
+                    Remove
+                </button>
+            </div>
+        `;
+    }).join("");
+
+    cartTotal.textContent = formatPrice(total);
+}
+
+// CHANGE QUANTITY
+function changeQuantity(id, amount) {
+    const item = cart.find(i => i.id === Number(id));
+    const p = getProduct(id);
+
+    if (!item || !p) return;
+
+    const next = item.quantity + Number(amount);
+
+    if (next <= 0) {
+        removeFromCart(id);
+        return;
+    }
+
+    if (next > p.stock) {
+        showToast("No more stock available for this car.");
+        return;
+    }
+
+    item.quantity = next;
+    saveCart();
+    updateCart();
+}
+
+// REMOVE ITEM
+function removeFromCart(id) {
+    cart = cart.filter(item => item.id !== Number(id));
+
+    saveCart();
+    updateCart();
+    showToast("Item removed from cart.");
+}
+
+// BUTTON EVENTS
+document.addEventListener("click", event => {
+    const target = event.target;
+
+    if (target.closest("[data-details]")) {
+        showDetails(target.closest("[data-details]").dataset.details);
+        return;
+    }
+
+    if (target.closest("[data-add]")) {
+        addToCart(target.closest("[data-add]").dataset.add);
+        return;
+    }
+
+    if (target.closest("[data-quantity]")) {
+        const btn = target.closest("[data-quantity]");
+
+        changeQuantity(btn.dataset.quantity, btn.dataset.change);
+        return;
+    }
+
+    if (target.closest("[data-remove]")) {
+        removeFromCart(target.closest("[data-remove]").dataset.remove);
+    }
+});
+
+// CHECKOUT
+function checkout() {
+    if (!cart.length) {
+        showToast("Your shopping cart is empty.");
+        return;
+    }
+
+    const total = cart.reduce((sum, item) => {
+        const p = getProduct(item.id);
+        return sum + (p ? p.price * item.quantity : 0);
+    }, 0);
+
+    alert(
+        "Thank you for visiting HOT WHEELS VAULT!\n\n" +
+        "Your demo cart total is " + formatPrice(total) + ".\n\n" +
+        "This is a demo storefront. No payment was processed " +
+        "and no real order was submitted."
+    );
+}
+
+$("checkoutButton").addEventListener("click", checkout);
+
+// INITIALIZE WEBSITE
+$("currentYear").textContent = new Date().getFullYear();
+
+loadCart();
+renderProducts();
+updateCart();
+
+</script>
+
+</body>
+</html>

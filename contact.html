@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hot Wheels Vault | Contact Us</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="contact.css">
+  <link rel="stylesheet" href="contact.js">
+  
+</head>
+
+<body>
+  <header>
+    <div class="header-container">
+      <a href="home.html" class="logo">HOT WHEELS <span>VAULT</span></a>
+
+      <nav>
+        <a href="home.html">Home</a>
+        <a href="about.html" style="color: #0073ffd0;">About</a>
+        <a href="services.html" style="color: #e51d2a;">Services</a>
+        <a href="contact.html" style="color: #fff200;">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="contact-section">
+    <div class="contact-content">
+      <div class="section-title">
+        <h2>CONTACT <span>US</span></h2>
+        <p>Have questions? Send us your inquiries and we'll be happy to help.</p>
+      </div>
+
+      <div class="contact-container">
+        <div class="contact-info">
+          <h2>GET IN TOUCH</h2>
+          <p class="contact-description">
+            Welcome to Hot Wheels Vault! Whether you have questions about our
+            car collections, website features, or suggestions, feel free to contact us.
+          </p>
+
+          <div class="contact-detail">
+            <span>✉</span>
+            <div>
+              <h3>Email Address</h3>
+              <p>hotwheelsvault@example.com</p>
+            </div>
+          </div>
+
+          <div class="contact-detail">
+            <span>📍</span>
+            <div>
+              <h3>Location</h3>
+              <p>Philippines</p>
+            </div>
+          </div>
+
+          <div class="contact-detail">
+            <span>🕒</span>
+            <div>
+              <h3>Customer Support</h3>
+              <p>Monday - Saturday</p>
+            </div>
+          </div>
+
+          <div class="contact-note">
+            <h3>NEED ASSISTANCE?</h3>
+            <p>
+              Send us your inquiry using the form. We appreciate your interest in
+              Hot Wheels Vault!
+            </p>
+          </div>
+        </div>
+
+        <div class="feedback-form">
+          <h2>SEND AN INQUIRY</h2>
+          <p>Complete the information below.</p>
+
+          <form id="inquiryForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inquiryName">Full Name</label>
+                <input type="text" id="inquiryName" placeholder="Enter your full name" required>
+              </div>
+
+              <div class="form-group">
+                <label for="inquiryEmail">Email Address</label>
+                <input type="email" id="inquiryEmail" placeholder="Enter your email address" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inquiryCategory">Inquiry Category</label>
+              <select id="inquiryCategory" required>
+                <option value="" disabled selected>Choose your inquiry</option>
+                <option value="General Question">General Question</option>
+                <option value="Car Collection">Car Collection</option>
+                <option value="Product Information">Product Information</option>
+                <option value="Website Problem">Website Problem</option>
+                <option value="Suggestions">Suggestions</option>
+                <option value="Complaints">Complaints</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="inquirySubject">Subject</label>
+              <input type="text" id="inquirySubject" placeholder="What is your inquiry about?" required>
+            </div>
+
+            <div class="form-group">
+              <label for="inquiryMessage">Your Inquiry</label>
+              <textarea id="inquiryMessage" rows="4" placeholder="Write your questions or concerns here..." required></textarea>
+            </div>
+
+            <button type="submit" class="feedback-btn">SUBMIT INQUIRY <span>➤</span></button>
+
+            <p id="inquiryStatus" class="feedback-status"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <strong>HOT WHEELS VAULT</strong>
+    <p>Small Cars. Big Passion.</p>
+    <p>© <span id="currentYear"></span> Hot Wheels Vault. All rights reserved.</p>
+    <small>Independent demo storefront; not affiliated with or endorsed by Mattel.</small>
+  </footer>
+
+</body>
+</html>
